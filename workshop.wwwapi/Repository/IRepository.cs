@@ -4,9 +4,9 @@ namespace workshop.wwwapi.Repository
 {
     public interface IRepository
     {
-        List<Band> Get();
-        Band GetById(int id);
-        Band Delete(int id);
-        Band Update(int id, Band model);
+        Task<List<Band>> Get();
+        Task<Band> GetById(int id);
+        Task<Band> Delete(int id);
+        Task<Band> Update(int id, Band model);
     }
 }

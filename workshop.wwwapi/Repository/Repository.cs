@@ -1,33 +1,43 @@
-﻿using workshop.wwwapi.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using workshop.wwwapi.Data;
 using workshop.wwwapi.Models;
 
 namespace workshop.wwwapi.Repository
 {
     public class Repository : IRepository
     {
-        public Band Delete(int id)
+        private DataContext _db;
+        public Repository(DataContext db)
         {
-            var target = BandDataStore.GetBandById(id);
-            return BandDataStore.DeleteBandById(id) ? target : null;
+            _db = db;
+
+            db.Add(new Band() { Id = 1, Genre = "Rock", MemberCount = 4, Name = "Johansons"});
         }
 
-        public List<Band> Get()
+
+        public async Task<List<Band>> Get()
         {
-            return BandDataStore.GetBands();
+            return await _db.Bands.ToListAsync();
         }
 
-        public Band GetById(int id)
+
+        public async Task<Band> Delete(int id)
+        {
+            var target = await _db.Bands.FindAsync(id);
+            _db.Bands.Remove(target);
+            await _db.SaveChangesAsync();
+            return target;
+        }
+
+
+        public async Task<Band> GetById(int id)
+        {
+            return await _db.Bands.FindAsync(id);
+        }
+
+        public Task<Band> Update(int id, Band model)
         {
             throw new NotImplementedException();
-        }
-
-        public Band Update(int id, Band model)
-        {
-            throw new NotImplementedException();
-        }
-        public void Add(Band band)
-        {
-            BandDataStore.AddBand(band);
         }
     }
 }
